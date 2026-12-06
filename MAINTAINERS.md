@@ -119,9 +119,9 @@ As this project grows, additional maintainers may be welcomed. The path to maint
 ### Release Process
 1. Maintainer creates release candidate
 2. Test with various HDHomeRun devices
-3. Update documentation and version numbers
-4. Create and publish Docker Hub release
-5. Create GitHub release with changelog
+3. Update documentation and CHANGELOG.md
+4. Merge to `main`: CI builds and publishes the image to Docker Hub and GHCR
+5. Run the `Create Release` workflow from `main` with the tag `vYYYY.MM.DD` to create the GitHub release
 6. Announce release to community
 
 ### Communication Standards

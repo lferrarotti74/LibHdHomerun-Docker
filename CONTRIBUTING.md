@@ -45,6 +45,7 @@ This project and everyone participating in it is governed by our [Code of Conduc
 ### Prerequisites
 - Docker (version 20.10 or higher)
 - Git
+- [BATS](https://github.com/bats-core/bats-core), `jq` and `netcat` to run the automated tests
 - Basic knowledge of HDHomeRun devices
 - Access to HDHomeRun hardware for testing (recommended)
 
@@ -87,7 +88,12 @@ This project and everyone participating in it is governed by our [Code of Conduc
    docker run --rm --network host libhdhomerun-docker:test /libhdhomerun/hdhomerun_config 192.168.1.100 get /sys/version
    ```
 
-Make sure all tests pass before submitting your changes.
+4. **Run the automated tests** (the same ones CI runs; they expect the image tagged `libhdhomerun-docker:test`):
+   ```bash
+   bats tests/container/ tests/cli/ tests/security/
+   ```
+
+Make sure all tests pass before submitting your changes. Open pull requests against the `dev` branch.
 
 ## Development Guidelines
 

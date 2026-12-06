@@ -33,6 +33,15 @@ LibHdHomerun is the official library from Silicondust that implements the HDHome
 docker pull lferrarotti74/libhdhomerun-docker:latest
 ```
 
+The image is also published to GitHub Container Registry as `ghcr.io/lferrarotti74/libhdhomerun-docker:latest`.
+
+| Tag | Description |
+| --- | --- |
+| `latest` | Most recent build of the `main` branch, also rebuilt daily to pick up base image and package updates |
+| `ubuntu-update-YYYY-MM-DD` | Snapshot of the daily scheduled rebuild on that date |
+
+Images are built for `linux/amd64` and `linux/arm64`. They run as the non-root user `1001:1001`, and the default command is `tail -f /dev/null` so the container stays up for `docker exec`.
+
 ### Run the Container
 
 ```bash
@@ -87,8 +96,6 @@ docker run --rm --network host lferrarotti74/libhdhomerun-docker:latest /libhdho
 Create a `docker-compose.yml` file:
 
 ```yaml
-version: '3.8'
-
 services:
   hdhomerun-config:
     image: lferrarotti74/libhdhomerun-docker:latest
@@ -119,12 +126,12 @@ Then inside the container:
 
 ## Available Commands
 
-The `hdhomerun_config` utility supports various commands: <mcreference link="https://info.hdhomerun.com/info/hdhomerun_config" index="1">1</mcreference>
+The `hdhomerun_config` utility supports various commands:
 
 - `discover` - Find HDHomeRun devices
 - `get <item>` - Get configuration values
 - `set <item> <value>` - Set configuration values
-- `scan <tuner>` - Scan for channels
+- `scan <tuner> [<filename>]` - Scan for channels
 - `save <tuner> <filename>` - Save stream to file
 - `upgrade <filename>` - Upgrade firmware
 
@@ -158,6 +165,15 @@ To build the Docker image yourself:
 git clone https://github.com/lferrarotti74/LibHdHomerun-Docker.git
 cd LibHdHomerun-Docker
 docker build -t libhdhomerun-docker .
+```
+
+### Running the Tests
+
+The test suite uses [BATS](https://github.com/bats-core/bats-core) (with `jq` and `netcat`) and runs against an image tagged `libhdhomerun-docker:test`:
+
+```bash
+docker build -t libhdhomerun-docker:test .
+bats tests/container/ tests/cli/ tests/security/
 ```
 
 ## Documentation
