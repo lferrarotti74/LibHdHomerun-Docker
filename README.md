@@ -211,4 +211,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Silicondust libhdhomerun GitHub Repository](https://github.com/Silicondust/libhdhomerun)
 - [HDHomeRun Configuration Documentation](https://info.hdhomerun.com/info/hdhomerun_config)
 - [Silicondust Official Website](https://www.silicondust.com/)
-- [Docker Hub Repository](https://hub.docker.com/r/lferrarotti74/libhdhomerun-docker)
+- [Docker Hub Repository](https://hub.docker.com/r/lferrarotti74/libhdhomerun-docker)<!-- ci test -->
