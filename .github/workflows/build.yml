@@ -285,6 +285,12 @@ jobs:
         
   # Build images on x86 runner
   build-x86:
+    # Fixed name, not a matrix: a skipped matrix job is reported without its "(linux/amd64)"
+    # suffix, which would leave the required check "build-x86 (linux/amd64)" pending on
+    # documentation-only pull requests.
+    name: build-x86 (linux/amd64)
+    env:
+      PLATFORM: linux/amd64
     permissions:
       contents: read
       packages: write
@@ -292,14 +298,10 @@ jobs:
     # Only run if it's not a scheduled run, OR if it's scheduled and base image updated
     if: needs.changes.outputs.code != 'false' && (github.event_name != 'schedule' || needs.check-base-image.outputs.should_build == 'true')
     needs: [changes, check-base-image]
-    strategy:
-      matrix:
-        platform:
-          - linux/amd64
     steps:
       - name: Prepare
         run: |
-          platform=${{ matrix.platform }}
+          platform="$PLATFORM"
           echo "PLATFORM_PAIR=${platform//\//-}" >> $GITHUB_ENV
           
       - name: Checkout
@@ -356,7 +358,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: ${{ matrix.platform }}
+          platforms: ${{ env.PLATFORM }}
           labels: ${{ steps.meta.outputs.labels }}
           provenance: mode=max
           sbom: true
@@ -395,6 +397,12 @@ jobs:
 
   # Build images on ARM runner
   build-arm:
+    # Fixed name, not a matrix: a skipped matrix job is reported without its "(linux/arm64)"
+    # suffix, which would leave the required check "build-arm (linux/arm64)" pending on
+    # documentation-only pull requests.
+    name: build-arm (linux/arm64)
+    env:
+      PLATFORM: linux/arm64
     permissions:
       contents: read
       packages: write
@@ -402,14 +410,10 @@ jobs:
     # Only run if it's not a scheduled run, OR if it's scheduled and base image updated
     if: needs.changes.outputs.code != 'false' && (github.event_name != 'schedule' || needs.check-base-image.outputs.should_build == 'true')
     needs: [changes, check-base-image]
-    strategy:
-      matrix:
-        platform:
-          - linux/arm64
     steps:
       - name: Prepare
         run: |
-          platform=${{ matrix.platform }}
+          platform="$PLATFORM"
           echo "PLATFORM_PAIR=${platform//\//-}" >> $GITHUB_ENV
           
       - name: Checkout
@@ -466,7 +470,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: ${{ matrix.platform }}
+          platforms: ${{ env.PLATFORM }}
           labels: ${{ steps.meta.outputs.labels }}
           provenance: mode=max
           sbom: true
