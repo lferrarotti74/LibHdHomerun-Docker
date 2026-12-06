@@ -1,9 +1,21 @@
 name: Unit Test
 
 on:
-  # Run tests on dev branch pushes (active development)
+  # Run tests on dev branch pushes (active development). Documentation-only pushes are skipped.
   push:
     branches: [dev]
+    paths-ignore:
+      # Documentation-only changes. No Markdown file is copied into the image.
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      # Files that do not affect the build or the tests
+      - '.gitignore'
+      - '.vscode/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE/**'
+      - '.github/CODEOWNERS'
+      - '.github/dependabot.yml'
   
   # Run tests on PRs to both branches. Documentation-only changes are skipped.
   # Not a required check, so a path filter is safe here (see build.yml for the required ones).

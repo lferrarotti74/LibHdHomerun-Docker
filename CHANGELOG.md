@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Docker image for LibHdHomerun library
-- Multi-architecture support (amd64, arm64, armv7)
+- Multi-architecture support (amd64, arm64)
 - Automated CI/CD pipeline with GitHub Actions
 - Docker Scout security scanning
 - SonarQube code quality analysis
