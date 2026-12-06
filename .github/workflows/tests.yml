@@ -8,7 +8,7 @@ on:
   # Run tests on PRs to both branches. Documentation-only changes are skipped.
   # Not a required check, so a path filter is safe here (see build.yml for the required ones).
   pull_request:
-    branches: [dev, main]
+    branches: [dev, main, ci-test/base]
     paths-ignore:
       # Documentation-only changes. No Markdown file is copied into the image.
       - '**.md'

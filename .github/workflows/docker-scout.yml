@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - main
+      - ci-test/base
     paths-ignore:
       # Documentation-only changes. No Markdown file is copied into the image.
       - '**.md'
