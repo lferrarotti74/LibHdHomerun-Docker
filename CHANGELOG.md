@@ -13,8 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Maintainer governance documentation
 - Author attribution system
 
+- Docker Hub overview (`DOCKERHUB-libhdhomerun-docker.md`) published automatically by the `Sync Docker Hub description` workflow
+- `Create Release` workflow now uses the shared reusable release workflow
+
 ### Changed
 - Updated project documentation to follow community standards
+- Documentation-only changes no longer trigger builds, scans, tests or publishing
 
 ### Deprecated
 
@@ -72,9 +76,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Release Process
 1. Update CHANGELOG.md with new version
-2. Update version in relevant files
-3. Create GitHub release with changelog excerpt
-4. Tag release following semver
+2. Merge to `main`
+3. Run the `Create Release` workflow from `main` with the tag `vYYYY.MM.DD` (it defaults to a dry run)
+4. The workflow creates the tag and the GitHub release with generated notes
 
 ---
 
