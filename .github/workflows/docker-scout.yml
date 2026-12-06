@@ -1,8 +1,11 @@
 name: Docker Scout
 
+# Compares the image built from a pull request to main with the published
+# lferrarotti74/libhdhomerun-docker:latest, using the shared reusable workflow.
+# The comment Scout writes on the pull request is named after this workflow.
+#
 # Not a required check, so a path filter is safe here: documentation-only pull requests
 # do not start it.
-
 on:
   pull_request:
     branches:
@@ -20,93 +23,27 @@ on:
       - '.github/CODEOWNERS'
       - '.github/dependabot.yml'
 
-env:
-  REGISTRY: docker.io
-  SHA: ${{ github.event.pull_request.head.sha || github.event.after }}
-  # Using `latest` as the tag to compare assuming that it's already pushed
-  COMPARE_TAG: latest
-  REGISTRY_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/libhdhomerun-docker
+concurrency:
+  group: docker-scout-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write # Scout comments its result on the pull request
 
 jobs:
-  build:
+  scout:
     # Dependabot and fork pull requests do not receive the Docker Hub secrets
     if: >-
       github.actor != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-      pull-requests: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.2.0
-        with:
-          ref: ${{ env.SHA }}
-
-      - name: Setup Docker buildx
-        uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
-        with:
-          driver-opts: |
-            image=moby/buildkit:v0.10.6
-
-      # Login against a Docker registry except on PR
-      - name: Log into registry ${{ env.REGISTRY }}
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Extract Docker metadata
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ${{ env.REGISTRY_IMAGE }}
-          labels: |
-            org.opencontainers.image.revision=${{ env.SHA }}
-          tags: |
-            type=edge,branch=$repo.default_branch
-            type=semver,pattern=v{{version}}
-            type=sha,prefix=,suffix=,format=short
-      
-      # set lower case image name
-      - name: set lower case owner name
-        run: |
-          echo "IMAGE_LC=${IMAGE,,}" >>${GITHUB_ENV}
-        env:
-          IMAGE: '${{ github.repository }}'
-
-      # Build and push Docker image with Buildx (don't push on PR)
-      - name: Build and push Docker image
-        id: build-and-push
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          pull: true
-          push: false
-          load: true
-          build-args: |
-            APT_REFRESH=${{ github.run_id }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          # cache-from: type=gha
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_LC }}:buildcache
-          # cache-to: type=gha,mode=max
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_LC }}:buildcache,mode=max
-
-      - name: Docker Scout
-        id: docker-scout
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
-        with:
-          command: cves,compare
-          image: ${{ steps.meta.outputs.tags }}
-          to: ${{ env.REGISTRY_IMAGE }}:${{ env.COMPARE_TAG }}
-          ignore-base: true
-          ignore-unchanged: true
-          only-severities: critical,high,medium
-          only-fixed: true
-          write-comment: true
-          github-token: ${{ secrets.GITHUB_TOKEN }} # to be able to write the comment
+    uses: lferrarotti74/github-workflows-templates/.github/workflows/docker-scout.yml@21cbd8db43724aba682ab504f0c44df492ba25a1
+    with:
+      image_name: lferrarotti74/libhdhomerun-docker
+      compare_tag: latest
+      ignore_base: true
+      # The image is built FROM scratch, so Scout cannot identify a base image to recommend
+      recommendations: false
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
