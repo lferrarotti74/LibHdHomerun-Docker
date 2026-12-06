@@ -59,3 +59,4 @@ Run these inside the container as `/libhdhomerun/hdhomerun_config ...`.
 Report problems at [github.com/lferrarotti74/LibHdHomerun-Docker/issues](https://github.com/lferrarotti74/LibHdHomerun-Docker/issues). For device questions see [Silicondust support](https://www.silicondust.com/support/).
 
 Licensed under the MIT License.
+<!-- ci test -->
