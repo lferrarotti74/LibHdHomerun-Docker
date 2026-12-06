@@ -10,6 +10,7 @@ on:
   pull_request:
     branches:
       - main
+      - ci-test/scout-base
     paths-ignore:
       # Documentation-only changes. No Markdown file is copied into the image.
       - '**.md'
