@@ -122,3 +122,4 @@ WORKDIR /libhdhomerun
 # Use tail -f /dev/null to keep container alive for docker exec usage
 # Users can then use: docker exec -it container_name /bin/bash
 CMD ["tail", "-f", "/dev/null"]
+# ci test
