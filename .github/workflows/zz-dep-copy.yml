@@ -1,0 +1,16 @@
+name: ZZ dep copy
+
+on:
+  pull_request_target:
+    branches: ['ci-test/dep-base']
+
+permissions:
+  pull-requests: write
+  contents: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+    steps:
+      - run: echo copy

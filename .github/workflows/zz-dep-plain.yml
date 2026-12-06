@@ -1,0 +1,14 @@
+name: ZZ dep plain
+
+on:
+  pull_request_target:
+    branches: ['ci-test/dep-base']
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo plain
