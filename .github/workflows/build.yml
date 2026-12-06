@@ -67,10 +67,9 @@ jobs:
           code=true
           # No base (manual or scheduled run, first push of a branch) or an unknown one: keep code=true.
           # No .md file is copied into the image (.dockerignore excludes them), so Markdown is documentation.
-          if [ -n "$BASE" ] && files=$(git diff --name-only --no-renames "$BASE...HEAD") && [ -n "$files" ]; then
-            if ! grep -qvE '(^|/)[^/]*\.md$|^LICENSE|^docs/|^\.vscode/|^\.gitignore$|^\.github/(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE)/|^\.github/(CODEOWNERS|dependabot\.yml)$|^$' <<< "$files"; then
-              code=false
-            fi
+          docs='(^|/)[^/]*\.md$|^LICENSE|^docs/|^\.vscode/|^\.gitignore$|^\.github/(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE)/|^\.github/(CODEOWNERS|dependabot\.yml)$|^$'
+          if [ -n "$BASE" ] && files=$(git diff --name-only --no-renames "$BASE...HEAD") && [ -n "$files" ] && ! grep -qvE "$docs" <<< "$files"; then
+            code=false
           fi
           echo "code=$code" | tee -a "$GITHUB_OUTPUT"
 
