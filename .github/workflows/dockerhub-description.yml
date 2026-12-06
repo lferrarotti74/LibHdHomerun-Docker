@@ -1,0 +1,31 @@
+name: Sync Docker Hub description
+
+# Publishes DOCKERHUB-libhdhomerun-docker.md as the overview of the
+# lferrarotti74/libhdhomerun-docker repository on Docker Hub.
+# Edits made directly on the Docker Hub website are overwritten.
+# Docker Hub limits the overview to 25,000 bytes.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'DOCKERHUB-libhdhomerun-docker.md'
+      - '.github/workflows/dockerhub-description.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dockerhub-description-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    uses: lferrarotti74/github-workflows-templates/.github/workflows/dockerhub-description.yml@21cbd8db43724aba682ab504f0c44df492ba25a1
+    with:
+      repository: lferrarotti74/libhdhomerun-docker
+      readme_filepath: ./DOCKERHUB-libhdhomerun-docker.md
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

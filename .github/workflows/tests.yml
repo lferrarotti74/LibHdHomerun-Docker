@@ -5,53 +5,22 @@ on:
   push:
     branches: [dev]
   
-  # Run tests on PRs to both branches with smart exclusions
+  # Run tests on PRs to both branches. Documentation-only changes are skipped.
+  # Not a required check, so a path filter is safe here (see build.yml for the required ones).
   pull_request:
     branches: [dev, main]
     paths-ignore:
-      # Skip tests for Dependabot workflow updates
-      - '.github/workflows/**'
-      
-      # Documentation files
-      - '*.md'
+      # Documentation-only changes. No Markdown file is copied into the image.
+      - '**.md'
       - 'docs/**'
-      - '.github/**/*.md'
-      
-      # License and legal files
       - 'LICENSE*'
-      - 'COPYING*'
-      - 'COPYRIGHT*'
-      
-      # Git and GitHub specific files
+      # Files that do not affect the build or the tests
       - '.gitignore'
-      - '.gitattributes'
+      - '.vscode/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/PULL_REQUEST_TEMPLATE/**'
-      - '.github/dependabot.yml'
       - '.github/CODEOWNERS'
-      
-      # Editor and IDE files
-      - '.vscode/**'
-      - '.idea/**'
-      - '*.swp'
-      - '*.swo'
-      - '*~'
-      
-      # Package manager files that don't affect builds
-      - '.npmignore'
-      - '.dockerignore'
-      - '.eslintignore'
-      - '.prettierignore'
-      
-      # CI/CD configuration for other systems
-      - '.travis.yml'
-      - '.circleci/**'
-      - 'Jenkinsfile'
-      - '.gitlab-ci.yml'
-      
-      # Common non-code files
-      - '*.txt'
-      - 'CHANGELOG*'
+      - '.github/dependabot.yml'
 
 permissions:
   contents: read
