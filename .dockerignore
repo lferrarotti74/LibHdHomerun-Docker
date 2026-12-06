@@ -8,4 +8,4 @@ logs/
 *.md
 **/*.class
 # Ignore the env directory
-env/
+env/# ci test
