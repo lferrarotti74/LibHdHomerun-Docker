@@ -37,7 +37,7 @@ jobs:
     if: >-
       github.actor != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    uses: lferrarotti74/github-workflows-templates/.github/workflows/docker-scout.yml@add5ae01b3210099a0330f3823b176124c843881
+    uses: lferrarotti74/github-workflows-templates/.github/workflows/docker-scout.yml@c11bd747e1b2b98fad2541797a0ced45d3a921d6
     with:
       image_name: lferrarotti74/libhdhomerun-docker
       compare_tag: latest
