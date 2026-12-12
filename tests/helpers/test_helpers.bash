@@ -77,8 +77,8 @@ start_test_container() {
     
     local exit_code=$?
     if [[ $exit_code -eq 0 ]]; then
-        # Wait for container to be ready
-        sleep 2
+        # "docker run -d" returns once the container is started; use
+        # wait_for_container when a test needs to exec into it
         print_success "Container started successfully"
     else
         print_error "Failed to start container"
@@ -91,8 +91,9 @@ start_test_container() {
 cleanup_test_container() {
     if docker ps -a --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
         print_info "Cleaning up test container: $CONTAINER_NAME"
-        docker stop "$CONTAINER_NAME" >&3 2>&3
-        docker rm "$CONTAINER_NAME" >&3 2>&3
+        # Force removal: "tail" as PID 1 ignores SIGTERM, so "docker stop"
+        # would wait 10 seconds in every test
+        docker rm -f "$CONTAINER_NAME" >&3 2>&3
         print_success "Container cleaned up"
     fi
     return 0

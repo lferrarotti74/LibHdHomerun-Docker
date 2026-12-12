@@ -176,6 +176,15 @@ docker build -t libhdhomerun-docker:test .
 bats tests/container/ tests/cli/ tests/security/
 ```
 
+### Which libhdhomerun version is in an image?
+
+The image is built from the upstream commit pinned in the `Dockerfile` (`LIBHDHOMERUN_COMMIT`). To read it from an image or a running container:
+
+```bash
+docker inspect --format '{{index .Config.Labels "io.github.lferrarotti74.libhdhomerun.revision"}}' lferrarotti74/libhdhomerun-docker:latest
+docker exec <container> cat /libhdhomerun/libhdhomerun.commit
+```
+
 ## Documentation
 
 - **[Contributing Guidelines](CONTRIBUTING.md)** - How to contribute to the project

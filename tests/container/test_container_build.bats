@@ -128,7 +128,7 @@ teardown() {
     wait_for_container
     
     # Send SIGTERM and verify graceful shutdown
-    run docker stop "$CONTAINER_NAME"
+    run docker stop -t 1 "$CONTAINER_NAME"
     [ "$status" -eq 0 ]
     
     # Container should be stopped
@@ -166,7 +166,7 @@ teardown() {
     wait_for_container
     
     # Stop container
-    run docker stop "$CONTAINER_NAME"
+    run docker stop -t 1 "$CONTAINER_NAME"
     [ "$status" -eq 0 ]
     
     # Start container again
@@ -197,8 +197,7 @@ teardown() {
     [[ "$output" =~ "$container2" ]]
     
     # Cleanup second container
-    docker stop "$container2" >/dev/null 2>&1
-    docker rm "$container2" >/dev/null 2>&1
+    docker rm -f "$container2" >/dev/null 2>&1
 }
 
 @test "Container image size is reasonable" {
@@ -224,4 +223,21 @@ teardown() {
     # Verify container is gone
     run docker ps -a --format '{{.Names}}'
     [[ ! "$output" =~ "$CONTAINER_NAME" ]]
+}
+
+@test "Image records the pinned libhdhomerun commit" {
+    local pinned
+    pinned=$(sed -n 's/^ARG LIBHDHOMERUN_COMMIT=//p' Dockerfile)
+    [[ "$pinned" =~ ^[0-9a-f]{40}$ ]]
+
+    run docker inspect "$IMAGE_NAME" --format '{{index .Config.Labels "io.github.lferrarotti74.libhdhomerun.revision"}}'
+    [ "$status" -eq 0 ]
+    [ "$output" = "$pinned" ]
+
+    start_test_container
+    wait_for_container
+
+    run docker exec "$CONTAINER_NAME" cat ./libhdhomerun.commit
+    [ "$status" -eq 0 ]
+    [ "$output" = "$pinned" ]
 }
