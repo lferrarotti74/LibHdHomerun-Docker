@@ -3,6 +3,9 @@
 
 # Use Ubuntu LTS for better security support and stability
 ARG APT_REFRESH=0
+# Silicondust/libhdhomerun commit that gets built. A new upstream commit is
+# proposed as a pull request by .github/workflows/upstream-check.yml
+ARG LIBHDHOMERUN_COMMIT=ca6f56abcae67e69f5507379c3bfaeed64ca0a22
 FROM ubuntu:26.04 AS stage
 
 # Set non-interactive frontend to avoid prompts during build
@@ -32,9 +35,13 @@ RUN echo "$APT_REFRESH" >/dev/null \
 USER builder
 WORKDIR /tmp/build
 
-# Clone and build libhdhomerun with security considerations and architecture-specific optimization
-RUN git clone --depth 1 https://github.com/Silicondust/libhdhomerun.git \
+# Fetch the pinned libhdhomerun commit and build it with architecture-specific optimization
+ARG LIBHDHOMERUN_COMMIT
+RUN git init -q libhdhomerun \
     && cd libhdhomerun \
+    && git fetch -q --depth 1 https://github.com/Silicondust/libhdhomerun.git "$LIBHDHOMERUN_COMMIT" \
+    && git checkout -q FETCH_HEAD \
+    && git rev-parse HEAD > libhdhomerun.commit \
     && ARCH=$(uname -m) \
     && if [ "$ARCH" = "x86_64" ]; then \
         JOBS=$(nproc); \
@@ -81,6 +88,10 @@ COPY --from=stage --chown=root:root --chmod=444 \
     /tmp/build/libhdhomerun/libhdhomerun.so \
     /libhdhomerun/libhdhomerun.so
 
+COPY --from=stage --chown=root:root --chmod=444 \
+    /tmp/build/libhdhomerun/libhdhomerun.commit \
+    /libhdhomerun/libhdhomerun.commit
+
 # Set secure permissions for the application directory
 RUN chown libhdhomerun:libhdhomerun /libhdhomerun \
     && chmod 750 /libhdhomerun
@@ -97,6 +108,8 @@ LABEL org.opencontainers.image.source="https://github.com/lferrarotti74/LibHdHom
 LABEL org.opencontainers.image.vendor="LibHdHomerun-Docker"
 LABEL org.opencontainers.image.authors="maintainer@example.com"
 LABEL org.opencontainers.image.documentation="https://github.com/lferrarotti74/LibHdHomerun-Docker/blob/main/README.md"
+ARG LIBHDHOMERUN_COMMIT
+LABEL io.github.lferrarotti74.libhdhomerun.revision="${LIBHDHOMERUN_COMMIT}"
 
 # docker:S6470 is a false positive here: the source is the prepared "runtime"
 # stage, not the build context, so no local files can end up in the image.

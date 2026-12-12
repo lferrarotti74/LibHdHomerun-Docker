@@ -1,0 +1,31 @@
+name: Check upstream libhdhomerun
+
+# Proposes new Silicondust/libhdhomerun commits as a pull request to main.
+# Nothing is merged automatically.
+on:
+  schedule:
+    - cron: '17 5 * * *' # Daily, before the image rebuild at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # REPO_TOKEN, not GITHUB_TOKEN: CI on a pull request opened with
+      # GITHUB_TOKEN waits for a manual approval before it runs
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          token: ${{ secrets.REPO_TOKEN }}
+      - name: Compare the pinned commit with upstream
+        env:
+          GH_TOKEN: ${{ secrets.REPO_TOKEN }}
+        run: .github/scripts/upstream-check.sh

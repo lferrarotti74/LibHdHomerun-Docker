@@ -224,3 +224,20 @@ teardown() {
     run docker ps -a --format '{{.Names}}'
     [[ ! "$output" =~ "$CONTAINER_NAME" ]]
 }
+
+@test "Image records the pinned libhdhomerun commit" {
+    local pinned
+    pinned=$(sed -n 's/^ARG LIBHDHOMERUN_COMMIT=//p' Dockerfile)
+    [[ "$pinned" =~ ^[0-9a-f]{40}$ ]]
+
+    run docker inspect "$IMAGE_NAME" --format '{{index .Config.Labels "io.github.lferrarotti74.libhdhomerun.revision"}}'
+    [ "$status" -eq 0 ]
+    [ "$output" = "$pinned" ]
+
+    start_test_container
+    wait_for_container
+
+    run docker exec "$CONTAINER_NAME" cat ./libhdhomerun.commit
+    [ "$status" -eq 0 ]
+    [ "$output" = "$pinned" ]
+}
