@@ -3,9 +3,11 @@
 
 # Use Ubuntu LTS for better security support and stability
 ARG APT_REFRESH=0
-# Silicondust/libhdhomerun commit that gets built. A new upstream commit is
-# proposed as a pull request by .github/workflows/upstream-check.yml
-ARG LIBHDHOMERUN_COMMIT=ca6f56abcae67e69f5507379c3bfaeed64ca0a22
+# Silicondust/libhdhomerun release that gets built, and the commit it points to.
+# A new upstream release is proposed as a pull request by
+# .github/workflows/upstream-check.yml
+ARG LIBHDHOMERUN_VERSION=20261204
+ARG LIBHDHOMERUN_COMMIT=c265c29646ea9d34f92c6dfe863b3818653917d4
 FROM ubuntu:26.04 AS stage
 
 # Set non-interactive frontend to avoid prompts during build
@@ -36,12 +38,14 @@ USER builder
 WORKDIR /tmp/build
 
 # Fetch the pinned libhdhomerun commit and build it with architecture-specific optimization
+ARG LIBHDHOMERUN_VERSION
 ARG LIBHDHOMERUN_COMMIT
 RUN git init -q libhdhomerun \
     && cd libhdhomerun \
     && git fetch -q --depth 1 https://github.com/Silicondust/libhdhomerun.git "$LIBHDHOMERUN_COMMIT" \
     && git checkout -q FETCH_HEAD \
     && git rev-parse HEAD > libhdhomerun.commit \
+    && echo "$LIBHDHOMERUN_VERSION" > libhdhomerun.version \
     && ARCH=$(uname -m) \
     && if [ "$ARCH" = "x86_64" ]; then \
         JOBS=$(nproc); \
@@ -92,6 +96,10 @@ COPY --from=stage --chown=root:root --chmod=444 \
     /tmp/build/libhdhomerun/libhdhomerun.commit \
     /libhdhomerun/libhdhomerun.commit
 
+COPY --from=stage --chown=root:root --chmod=444 \
+    /tmp/build/libhdhomerun/libhdhomerun.version \
+    /libhdhomerun/libhdhomerun.version
+
 # Set secure permissions for the application directory
 RUN chown libhdhomerun:libhdhomerun /libhdhomerun \
     && chmod 750 /libhdhomerun
@@ -108,7 +116,9 @@ LABEL org.opencontainers.image.source="https://github.com/lferrarotti74/LibHdHom
 LABEL org.opencontainers.image.vendor="LibHdHomerun-Docker"
 LABEL org.opencontainers.image.authors="maintainer@example.com"
 LABEL org.opencontainers.image.documentation="https://github.com/lferrarotti74/LibHdHomerun-Docker/blob/main/README.md"
+ARG LIBHDHOMERUN_VERSION
 ARG LIBHDHOMERUN_COMMIT
+LABEL io.github.lferrarotti74.libhdhomerun.version="${LIBHDHOMERUN_VERSION}"
 LABEL io.github.lferrarotti74.libhdhomerun.revision="${LIBHDHOMERUN_COMMIT}"
 
 # docker:S6470 is a false positive here: the source is the prepared "runtime"

@@ -517,6 +517,12 @@ jobs:
       - check-base-image
     if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || needs.check-base-image.outputs.should_build == 'true')
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read the release tag
+        run: echo "RELEASE_TAG=$(.github/scripts/release-tag.sh)" >> "$GITHUB_ENV"
+
       - name: Download digests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -556,7 +562,12 @@ jobs:
       - name: Create manifest list and push to Docker Hub
         working-directory: /tmp/digests
         run: |
-          docker buildx imagetools create --tag ${{ env.REGISTRY_IMAGE }}:latest \
+          # Only main carries the version tag of the pinned libhdhomerun release
+          tags=(--tag "${{ env.REGISTRY_IMAGE }}:latest")
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            tags+=(--tag "${{ env.REGISTRY_IMAGE }}:$RELEASE_TAG")
+          fi
+          docker buildx imagetools create "${tags[@]}" \
             $(printf '${{ env.GHCR_IMAGE }}@sha256:%s ' *)
           
           # Add special tag for base image updates
@@ -568,7 +579,12 @@ jobs:
       - name: Create manifest list and push to GHCR
         working-directory: /tmp/digests
         run: |
-          docker buildx imagetools create --tag ${{ env.GHCR_IMAGE }}:latest \
+          # Only main carries the version tag of the pinned libhdhomerun release
+          tags=(--tag "${{ env.GHCR_IMAGE }}:latest")
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            tags+=(--tag "${{ env.GHCR_IMAGE }}:$RELEASE_TAG")
+          fi
+          docker buildx imagetools create "${tags[@]}" \
             $(printf '${{ env.GHCR_IMAGE }}@sha256:%s ' *)
           
           # Add special tag for base image updates
@@ -583,6 +599,46 @@ jobs:
           docker buildx imagetools inspect ${{ env.REGISTRY_IMAGE }}:latest
           echo "GHCR images:"
           docker buildx imagetools inspect ${{ env.GHCR_IMAGE }}:latest
+
+  # Create the release named after the pinned libhdhomerun release, once its
+  # images are published. Later builds of the same release find it and do nothing.
+  release-check:
+    name: Check for a missing release
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    needs: [merge]
+    if: ${{ !cancelled() && needs.merge.result == 'success' && github.ref == 'refs/heads/main' }}
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      missing: ${{ steps.check.outputs.missing }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Look for the release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(.github/scripts/release-tag.sh)
+          missing=false
+          gh release view "$tag" > /dev/null 2>&1 || missing=true
+          {
+            echo "tag=$tag"
+            echo "missing=$missing"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  release:
+    needs: [release-check]
+    if: ${{ !cancelled() && needs.release-check.outputs.missing == 'true' }}
+    # Must cover everything the reusable workflow declares, or the run fails at startup
+    permissions:
+      contents: write # create the tag and the release
+    uses: lferrarotti74/github-workflows-templates/.github/workflows/create-release.yml@c11bd747e1b2b98fad2541797a0ced45d3a921d6
+    with:
+      tag: ${{ needs.release-check.outputs.tag }}
+      dry_run: false
+      force: false # released versions are immutable
 
   # Multi-tool Security Scanning
   security-scan:
