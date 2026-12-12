@@ -98,7 +98,12 @@ LABEL org.opencontainers.image.vendor="LibHdHomerun-Docker"
 LABEL org.opencontainers.image.authors="maintainer@example.com"
 LABEL org.opencontainers.image.documentation="https://github.com/lferrarotti74/LibHdHomerun-Docker/blob/main/README.md"
 
+# docker:S6470 is a false positive here: the source is the prepared "runtime"
+# stage, not the build context, so no local files can end up in the image.
+# The markers below are matched by sonar-project.properties.
+# sonar-ignore-start
 COPY --from=runtime / /
+# sonar-ignore-end
 
 # Set non-interactive frontend
 ENV DEBIAN_FRONTEND=noninteractive
