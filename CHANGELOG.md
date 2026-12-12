@@ -15,13 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docker Hub overview (`DOCKERHUB-libhdhomerun-docker.md`) published automatically by the `Sync Docker Hub description` workflow
 - `Create Release` workflow now uses the shared reusable release workflow
-- `Check upstream libhdhomerun` workflow, which opens a pull request when upstream `master` moves
-- The image records the built libhdhomerun commit, in a label and in `/libhdhomerun/libhdhomerun.commit`
+- `Check upstream libhdhomerun` workflow, which opens a pull request when upstream publishes a release
+- A GitHub release and an image tag named after the upstream release (`20261204` gives `v2026.12.04`)
+- The image records the built libhdhomerun release and commit, in labels and in `/libhdhomerun`
 
 ### Changed
 - Updated project documentation to follow community standards
 - Documentation-only changes no longer trigger builds, scans, tests or publishing
-- The image builds a pinned libhdhomerun commit instead of the latest `master`
+- The image builds the latest upstream libhdhomerun release instead of `master`
 - Faster unit tests, which now run on pull requests only
 
 ### Deprecated

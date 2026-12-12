@@ -1,6 +1,6 @@
 name: Check upstream libhdhomerun
 
-# Proposes new Silicondust/libhdhomerun commits as a pull request to main.
+# Proposes new Silicondust/libhdhomerun releases as a pull request to main.
 # Nothing is merged automatically.
 on:
   schedule:
@@ -25,7 +25,7 @@ jobs:
         with:
           ref: main
           token: ${{ secrets.REPO_TOKEN }}
-      - name: Compare the pinned commit with upstream
+      - name: Compare the pinned release with upstream
         env:
           GH_TOKEN: ${{ secrets.REPO_TOKEN }}
         run: .github/scripts/upstream-check.sh

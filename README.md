@@ -178,11 +178,12 @@ bats tests/container/ tests/cli/ tests/security/
 
 ### Which libhdhomerun version is in an image?
 
-The image is built from the upstream commit pinned in the `Dockerfile` (`LIBHDHOMERUN_COMMIT`). To read it from an image or a running container:
+The image is built from the upstream [libhdhomerun release](https://github.com/Silicondust/libhdhomerun/releases) pinned in the `Dockerfile`. Releases and image tags here are named after it: upstream `20261204` is `v2026.12.04`. To read the release and commit from an image or a running container:
 
 ```bash
+docker inspect --format '{{index .Config.Labels "io.github.lferrarotti74.libhdhomerun.version"}}' lferrarotti74/libhdhomerun-docker:latest
 docker inspect --format '{{index .Config.Labels "io.github.lferrarotti74.libhdhomerun.revision"}}' lferrarotti74/libhdhomerun-docker:latest
-docker exec <container> cat /libhdhomerun/libhdhomerun.commit
+docker exec <container> cat /libhdhomerun/libhdhomerun.version /libhdhomerun/libhdhomerun.commit
 ```
 
 ## Documentation

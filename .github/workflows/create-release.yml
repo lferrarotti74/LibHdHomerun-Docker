@@ -1,6 +1,7 @@
 name: Create Release
 
-# Manual trigger. Creates the git tag and the GitHub release (with source archives and
+# Manual trigger. The Build release image workflow already creates the release for
+# each new libhdhomerun release; this is for any other release. Creates the git tag and the GitHub release (with source archives and
 # generated notes) through the shared reusable workflow. This repository has no VERSION
 # file: releases are named after the date, vYYYY.MM.DD, and the tag input is the only source.
 on:

@@ -225,19 +225,29 @@ teardown() {
     [[ ! "$output" =~ "$CONTAINER_NAME" ]]
 }
 
-@test "Image records the pinned libhdhomerun commit" {
-    local pinned
-    pinned=$(sed -n 's/^ARG LIBHDHOMERUN_COMMIT=//p' Dockerfile)
-    [[ "$pinned" =~ ^[0-9a-f]{40}$ ]]
-
-    run docker inspect "$IMAGE_NAME" --format '{{index .Config.Labels "io.github.lferrarotti74.libhdhomerun.revision"}}'
-    [ "$status" -eq 0 ]
-    [ "$output" = "$pinned" ]
-
+@test "Image records the pinned libhdhomerun release" {
+    local name arg label pinned
     start_test_container
     wait_for_container
 
-    run docker exec "$CONTAINER_NAME" cat ./libhdhomerun.commit
+    for name in version commit; do
+        arg="LIBHDHOMERUN_${name^^}"
+        pinned=$(sed -n "s/^ARG ${arg}=//p" Dockerfile)
+        [ -n "$pinned" ]
+
+        label="io.github.lferrarotti74.libhdhomerun.${name/commit/revision}"
+        run docker inspect "$IMAGE_NAME" --format "{{index .Config.Labels \"$label\"}}"
+        [ "$status" -eq 0 ]
+        [ "$output" = "$pinned" ]
+
+        run docker exec "$CONTAINER_NAME" cat "./libhdhomerun.$name"
+        [ "$status" -eq 0 ]
+        [ "$output" = "$pinned" ]
+    done
+}
+
+@test "Release tag follows the upstream release name" {
+    run .github/scripts/release-tag.sh
     [ "$status" -eq 0 ]
-    [ "$output" = "$pinned" ]
+    [[ "$output" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(-[a-z0-9]+)?$ ]]
 }
