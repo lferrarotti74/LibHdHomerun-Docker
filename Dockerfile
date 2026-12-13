@@ -6,8 +6,8 @@ ARG APT_REFRESH=0
 # Silicondust/libhdhomerun release that gets built, and the commit it points to.
 # A new upstream release is proposed as a pull request by
 # .github/workflows/upstream-check.yml
-ARG LIBHDHOMERUN_VERSION=20261204
-ARG LIBHDHOMERUN_COMMIT=c265c29646ea9d34f92c6dfe863b3818653917d4
+ARG LIBHDHOMERUN_VERSION=20261212
+ARG LIBHDHOMERUN_COMMIT=ca6f56abcae67e69f5507379c3bfaeed64ca0a22
 FROM ubuntu:26.04 AS stage
 
 # Set non-interactive frontend to avoid prompts during build
