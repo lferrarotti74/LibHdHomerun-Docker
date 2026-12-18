@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   sync:
-    uses: lferrarotti74/github-workflows-templates/.github/workflows/dockerhub-description.yml@c11bd747e1b2b98fad2541797a0ced45d3a921d6
+    uses: lferrarotti74/github-workflows-templates/.github/workflows/dockerhub-description.yml@a759bab3cbc3328fa77c37d79fd2cdfda1971d81
     with:
       repository: lferrarotti74/libhdhomerun-docker
       readme_filepath: ./DOCKERHUB-libhdhomerun-docker.md
