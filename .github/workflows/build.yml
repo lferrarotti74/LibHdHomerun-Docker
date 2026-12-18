@@ -634,7 +634,7 @@ jobs:
     # Must cover everything the reusable workflow declares, or the run fails at startup
     permissions:
       contents: write # create the tag and the release
-    uses: lferrarotti74/github-workflows-templates/.github/workflows/create-release.yml@c11bd747e1b2b98fad2541797a0ced45d3a921d6
+    uses: lferrarotti74/github-workflows-templates/.github/workflows/create-release.yml@a759bab3cbc3328fa77c37d79fd2cdfda1971d81
     with:
       tag: ${{ needs.release-check.outputs.tag }}
       dry_run: false
@@ -769,7 +769,7 @@ jobs:
       # Upload SARIF to GitHub Security
       ######################
       - name: Upload Trivy SARIF to GitHub Security
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always()
         with:
           sarif_file: trivy-results.sarif
