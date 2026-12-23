@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Check upstream libhdhomerun` workflow, which opens a pull request when upstream publishes a release
 - A GitHub release and an image tag named after the upstream release (`20261204` gives `v2026.12.04`)
 - The image records the built libhdhomerun release and commit, in labels and in `/libhdhomerun`
+- `Cleanup Registry Tags` workflow, which removes old `ubuntu-update-*` tags from Docker Hub and GHCR
 
 ### Changed
 - Updated project documentation to follow community standards
