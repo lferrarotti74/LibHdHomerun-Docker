@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   cleanup:
-    uses: lferrarotti74/github-workflows-templates/.github/workflows/cleanup-registry-tags.yml@4fbf663b050cffcce41201b5c6fc73a1c5176832
+    uses: lferrarotti74/github-workflows-templates/.github/workflows/cleanup-registry-tags.yml@834a85fb645500ed0e253d865ab454cf000d6485
     with:
       images: lferrarotti74/libhdhomerun-docker
       tag_pattern: '^ubuntu-update-\d{4}-\d{2}-\d{2}$'
